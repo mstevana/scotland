@@ -667,6 +667,108 @@
 /* ============ DATA ============ */
 // Append-only: path codes number every location by its position in these arrays (see CLAUDE.md).
 
+// The group's own programme (Namibia Express, 25 Dec 2026 – 6 Jan 2027): one entry per day.
+const TRIP = [
+  { id:'g2', code:'G2', date:'2026-12-26', name:"Sab 26 dic · Arrivo a Windhoek", color:'#1B6B79',
+    meta:"programma 45 km · notte: Puccini Guest House",
+    desc:"13:20 arrivo. Bagagli, cambio, SIM, ritiro auto e attrezzatura, spesa. 19:30 cena.",
+    closeLoop:false, stops:[
+    { name:"Aeroporto Hosea Kutako", lat:-22.48709, lng:17.46315, kind:'start', notes:"13:20 arrivo (Ethiopian 835). Bagagli, cambio soldi cassa e personali, SIM, transfer all'ufficio nolo: ritiro auto e attrezzatura da campeggio." },
+    { name:"Maerua Mall", lat:-22.58321, lng:17.09418, kind:'waypoint', notes:"Spesa per colazioni e pranzi (in alternativa Grove Mall); valutare la spesa per le 2 cene a Sesriem." },
+    { name:"Puccini Guest House", lat:-22.569, lng:17.07714, kind:'end', notes:"Check in per 1 notte (piscina). 19:30 ristorante per cena.", approx:true }]},
+  { id:'g3', code:'G3', date:'2026-12-27', name:"Dom 27 dic · Windhoek → Solitaire → Sesriem", color:'#B5532A',
+    meta:"programma 335 km · notte: Sesriem Campsite NWR",
+    desc:"07:00 colazione, 08:00 partenza per lo Spreetshoogte Pass. 11:30 Solitaire (McGregor, benzina, pranzo). 14:30 Sesriem. Volo sul Namib o Sesriem Canyon; 19:30 tramonto sulla Duna Elim.",
+    closeLoop:false, stops:[
+    { name:"Puccini Guest House", lat:-22.569, lng:17.07714, kind:'start', notes:"07:00 colazione in hotel. 08:00 partenza verso Solitaire passando per lo Spreetshoogte Pass (250 km).", approx:true },
+    { name:"Spreetshoogte Pass", lat:-23.66035, lng:16.16476, kind:'waypoint', notes:"Il passo più ripido della Namibia: belvedere sul Namib." },
+    { name:"McGregor's Bakery (Solitaire)", lat:-23.89337, lng:16.00566, kind:'waypoint', notes:"11:30 arrivo: tappa da McGregor, rifornimento, spesa (piccolo alimentari), pranzo. 13:00 partenza per Sesriem (85 km)." },
+    { name:"Sesriem Canyon", lat:-24.51838, lng:15.8001, kind:'waypoint', notes:"Nel pomeriggio, in alternativa al volo sul Namib (facoltativo, fuori cassa): gola dello Tsauchab, si percorre a piedi." },
+    { name:"Duna Elim", lat:-24.45048, lng:15.76658, kind:'waypoint', notes:"19:30 tramonto (facoltativo): 15 min d'auto dal camp + circa 45' per salire." },
+    { name:"Sesriem Campsite NWR", lat:-24.48631, lng:15.79908, kind:'end', notes:"14:30 check in per 2 notti, montaggio tende. Piccolo alimentari al camp. Cena al ristorante del camp o in autonomia." }]},
+  { id:'g4', code:'G4', date:'2026-12-28', name:"Lun 28 dic · Sossusvlei e Deadvlei", color:'#7A5C8E',
+    meta:"programma 115 km · notte: Sesriem Campsite NWR",
+    desc:"04:45 sveglia, 05:15 partenza. 06:30 alba alla Duna 45. Sossusvlei, Deadvlei, Big Daddy, Hidden Vlei. 15:30 rientro al camp, rifornimento.",
+    closeLoop:false, stops:[
+    { name:"Sesriem Campsite NWR", lat:-24.48631, lng:15.79908, kind:'start', notes:"04:45 sveglia e mini colazione. 05:15 partenza per la Duna 45 (45 km)." },
+    { name:"Duna 45", lat:-24.72336, lng:15.471, kind:'waypoint', notes:"06:00 arrivo; salita facoltativa (170 m). 06:30 alba. 07:30 partenza per Sossusvlei (16 km)." },
+    { name:"Sossusvlei – parcheggio 2x4", lat:-24.73003, lng:15.32261, kind:'waypoint', notes:"07:45 arrivo al parcheggio: decidere se proseguire con le jeep nella sabbia o prendere la navetta (fuori cassa). Ultimi 4 km solo 4x4." },
+    { name:"Deadvlei", lat:-24.76349, lng:15.29465, kind:'waypoint', notes:"08:00 passeggiata tra le acacie della Deadvlei." },
+    { name:"Big Daddy", lat:-24.76848, lng:15.30304, kind:'waypoint', notes:"Salita facoltativa alla duna che domina Deadvlei. 10:30 ritorno alle jeep a Sossusvlei." },
+    { name:"Hiddenvlei", lat:-24.742, lng:15.278, kind:'waypoint', notes:"11:00 passeggiata su sentiero di circa 2 km. 13:00 ritorno alle jeep e pranzo. 14:30 partenza per il camp (45 km)." },
+    { name:"Sesriem Campsite NWR", lat:-24.48631, lng:15.79908, kind:'end', notes:"15:30 arrivo al camp: rifornimento e relax. 19:30 cena al ristorante del camp o in autonomia." }]},
+  { id:'g5', code:'G5', date:'2026-12-29', name:"Mar 29 dic · Sesriem → Gaub Pass → Walvis Bay", color:'#2E7D5B',
+    meta:"programma 321 km · notte: The Shifting Whispering Sands",
+    desc:"06:00 smontaggio, 07:00 partenza. 08:00 colazione a Solitaire. Gaub Pass e Tropico del Capricorno (strada dissestata). 12:15 Walvis Bay; 12:45 Sandwich Harbour in 4x4 (facoltativa).",
+    closeLoop:false, stops:[
+    { name:"Sesriem Campsite NWR", lat:-24.48631, lng:15.79908, kind:'start', notes:"06:00 colazione, smontaggio tende e campo. 07:00 partenza per Solitaire (85 km)." },
+    { name:"McGregor's Bakery (Solitaire)", lat:-23.89337, lng:16.00566, kind:'waypoint', notes:"08:00 colazione da McGregor, rifornimento ed eventuale spesa. 08:45 partenza per Walvis Bay (236 km)." },
+    { name:"Gaub Pass", lat:-23.48, lng:15.77, kind:'waypoint', notes:"Sosta. Strada molto dissestata: potrebbe richiedere più tempo.", approx:true },
+    { name:"Tropico del Capricorno (C14)", lat:-23.50023, lng:15.77214, kind:'waypoint', notes:"Sosta foto al cartello." },
+    { name:"Flamingo Bay (laguna)", lat:-22.96299, lng:14.48942, kind:'waypoint', notes:"12:15 arrivo a Walvis Bay e sosta ai fenicotteri. 12:45 ritrovo per l'escursione in 4x4 a Sandwich Harbour (facoltativa, fuori cassa), fine alle 18:00." },
+    { name:"The Shifting Whispering Sands", lat:-22.9603, lng:14.49644, kind:'end', notes:"18:30 check in per 1 notte. 19:30 cena." }]},
+  { id:'g6', code:'G6', date:'2026-12-30', name:"Mer 30 dic · Walvis Bay → Swakopmund → Spitzkoppe", color:'#A6323C',
+    meta:"programma 195 km · notte: Spitzkoppe Rest Camp",
+    desc:"08:30 colazione, 09:30 partenza. 10:00 Swakopmund: visita, benzina, spesa. 12:00 partenza, 14:00 Spitzkoppe. 16:00 trekking guidato facoltativo o pitture rupestri.",
+    closeLoop:false, stops:[
+    { name:"The Shifting Whispering Sands", lat:-22.9603, lng:14.49644, kind:'start', notes:"08:30 colazione. 09:30 partenza per Swakopmund (35 km)." },
+    { name:"Swakopmund", lat:-22.67685, lng:14.52897, kind:'waypoint', notes:"10:00 visita della città, rifornimento, spesa alimentari con eventuale cena. 12:00 partenza per Spitzkoppe (160 km)." },
+    { name:"Spitzkoppe Rest Camp", lat:-21.83873, lng:15.20142, kind:'end', notes:"14:00 check in per 1 notte e organizzazione escursioni. 16:00 trekking facoltativo con guida (fuori cassa, 3–5 h, media difficoltà) oppure pitture rupestri. 19:30 cena in autonomia." }]},
+  { id:'g7', code:'G7', date:'2026-12-31', name:"Gio 31 dic · Spitzkoppe → Skeleton Coast → Twyfelfontein", color:'#3A6EA5',
+    meta:"programma 630 km · notte: Aba Huab Camping Site",
+    desc:"Giornata lunga. 06:00 alba, 07:00 partenza. 09:00 Henties Bay, 10:15 Cape Cross, 12:00 Ugab Gate (chiude alle 15), 14:00 Terrace Bay, 17:30 Aba Huab. Cena di Capodanno.",
+    closeLoop:false, stops:[
+    { name:"Spitzkoppe Rest Camp", lat:-21.83873, lng:15.20142, kind:'start', notes:"06:00 sveglia per l'alba sullo Spitzkoppe, colazione, smontaggio. 07:00 partenza per Henties Bay (110 km)." },
+    { name:"Henties Bay", lat:-22.11597, lng:14.28266, kind:'waypoint', notes:"09:00 rifornimento e caffè, acquisto pranzo (valutare anche la cena). Il relitto Zeila è una deviazione di 35 km / 30 min a/r verso sud. 09:30 partenza per Cape Cross (60 km)." },
+    { name:"Cape Cross – colonia di otarie", lat:-21.76561, lng:13.96227, kind:'waypoint', notes:"10:15 pagare l'ingresso alla riserva, visita. 11:00 partenza per l'Ugab Gate (80 km)." },
+    { name:"Relitto Winston", lat:-21.26482, lng:13.72093, kind:'waypoint', notes:"Facoltativo, poco prima del cancello." },
+    { name:"Skeleton Coast – Ugab Gate", lat:-21.1727, lng:13.66954, kind:'waypoint', notes:"12:00 arrivo (chiude alle 15). Biglietti d'ingresso, poi avanti fin dove la strada corre parallela alla costa (160 km)." },
+    { name:"Terrace Bay", lat:-19.98772, lng:13.03254, kind:'waypoint', notes:"14:00 pranzo al sacco. 14:30 partenza: si lascia la costa verso l'entroterra, direzione Twyfelfontein (220 km)." },
+    { name:"Springbokwasser Gate", lat:-20.31124, lng:13.64767, kind:'waypoint', notes:"Uscita est dal parco Skeleton Coast sul C39." },
+    { name:"Organ Pipes", lat:-20.61294, lng:14.41514, kind:'waypoint', notes:"18:00 eventuale visita, dopo il check in al camp (8 km)." },
+    { name:"Aba Huab Camping Site", lat:-20.54839, lng:14.39985, kind:'end', notes:"17:30 check in per 1 notte e montaggio tende. 19:30 cena di Capodanno." }]},
+  { id:'g8', code:'G8', date:'2027-01-01', name:"Ven 1 gen · Twyfelfontein → Outjo → Okaukuejo", color:'#9A6A2F',
+    meta:"programma 342 km · notte: Okaukuejo Campsite",
+    desc:"08:00 visita guidata facoltativa. 10:00 partenza: Khorixas (benzina), 12:00 Outjo (spesa per i 3 giorni in Etosha, pranzo). 15:00 Anderson Gate (entro le 16), 16:00 Okaukuejo. 21:00 pozze.",
+    closeLoop:false, stops:[
+    { name:"Aba Huab Camping Site", lat:-20.54839, lng:14.39985, kind:'start', notes:"08:00 appuntamento per la visita guidata facoltativa. 10:00 appuntamento per tutti e partenza in direzione Khorixas (90 km)." },
+    { name:"Twyfelfontein – incisioni", lat:-20.59233, lng:14.37207, kind:'waypoint', notes:"Visita guidata facoltativa (fuori cassa, 1h30): incisioni rupestri, foresta pietrificata, montagna bruciata." },
+    { name:"Khorixas", lat:-20.37384, lng:14.96042, kind:'waypoint', notes:"10:30 rifornimento e caffè. Ripartenza per Outjo (135 km)." },
+    { name:"Outjo", lat:-20.11187, lng:16.15668, kind:'waypoint', notes:"12:00 spesa al market (pranzi e colazioni per i 3 giorni in Etosha) e pranzo. 14:00 partenza per l'Anderson Gate (97 km)." },
+    { name:"Rifornimento prima del gate", lat:-19.39, lng:15.93, kind:'waypoint', notes:"Fermarsi circa 7 km prima del gate per il pieno.", approx:true },
+    { name:"Etosha – Anderson Gate", lat:-19.33147, lng:15.94017, kind:'waypoint', notes:"15:00 arrivo (entro le 16): pagare l'ingresso, organizzare il game drive con i ranger. 15:30 ripartenza per Okaukuejo (20 km)." },
+    { name:"Okaukuejo Campsite", lat:-19.18081, lng:15.91793, kind:'end', notes:"16:00 check in per 1 notte, montaggio tende, piscina. 19:30 cena in autonomia. 21:00 visita notturna alle pozze." }]},
+  { id:'g9', code:'G9', date:'2027-01-02', name:"Sab 2 gen · Okaukuejo → Halali", color:'#6E3B57',
+    meta:"programma 85 km · notte: Halali Camping Site",
+    desc:"Self game drive fino a Halali: 85 km, 2 ore effettive. Check in per 2 notti, piscina. Cena ed eventuale game drive notturno con i ranger.",
+    closeLoop:false, stops:[
+    { name:"Okaukuejo Campsite", lat:-19.18081, lng:15.91793, kind:'start', notes:"Partenza per il self game drive verso Halali (85 km, 2 ore effettive di viaggio)." },
+    { name:"Halali Camping Site", lat:-19.03612, lng:16.46958, kind:'end', notes:"Check in per 2 notti, montaggio tende, relax in piscina. Cena ed eventuale game drive notturno con ranger." }]},
+  { id:'g10', code:'G10', date:'2027-01-03', name:"Dom 3 gen · Halali → Namutoni → Halali", color:'#4B6B3A',
+    meta:"programma 160 km · notte: Halali Camping Site",
+    desc:"06:00 game drive, 09:00 colazione al camp. Poi verso Namutoni (80 km, 2 h), pranzo, e rientro a Halali (80 km). Pozze e cena alle 19:30.",
+    closeLoop:false, stops:[
+    { name:"Halali Camping Site", lat:-19.03612, lng:16.46958, kind:'start', notes:"Partenza alle 06:00 per il game drive, rientro alle 09:00 per una colazione veloce. Poi verso Namutoni con soste per gli avvistamenti (80 km, 2 h effettive)." },
+    { name:"Namutoni Rest Camp", lat:-18.80665, lng:16.94056, kind:'waypoint', notes:"Pranzo e relax, poi ripartenza per Halali (80 km, 2 h effettive)." },
+    { name:"Halali Camping Site", lat:-19.03612, lng:16.46958, kind:'end', notes:"Relax e visita alle pozze. 19:30 cena." }]},
+  { id:'g11', code:'G11', date:'2027-01-04', name:"Lun 4 gen · Halali → Himba Village → Windhoek", color:'#C0662E',
+    meta:"programma 550 km · notte: Puccini Guest House",
+    desc:"06:00 sveglia, 07:00 partenza. 10:00 Anderson Gate, 11:00 Omutima Himba Village (1h30), 13:00 Outjo (benzina, pranzo). 14:30 partenza, 17:45 Windhoek.",
+    closeLoop:false, stops:[
+    { name:"Halali Camping Site", lat:-19.03612, lng:16.46958, kind:'start', notes:"06:00 sveglia, smontaggio tende. 07:00 partenza: self game drive fino all'Anderson Gate (100 km, 2 h effettive)." },
+    { name:"Etosha – Anderson Gate", lat:-19.33147, lng:15.94017, kind:'waypoint', notes:"10:00 uscita dal parco. 70 km fino al villaggio Himba." },
+    { name:"Omutima Himba Village", lat:-19.89, lng:16.04, kind:'waypoint', notes:"11:00 arrivo e visita (1h30). 12:30 partenza per Outjo (30 km).", approx:true },
+    { name:"Outjo", lat:-20.11187, lng:16.15668, kind:'waypoint', notes:"13:00 rifornimento e pausa pranzo. 14:30 partenza per Windhoek (320 km)." },
+    { name:"Woodcarvers Craft Market (Okahandja)", lat:-21.97434, lng:16.91204, kind:'waypoint', notes:"Eventuale tappa." },
+    { name:"Puccini Guest House", lat:-22.569, lng:17.07714, kind:'end', notes:"17:45 arrivo, check in per 1 notte. 19:30 cena.", approx:true }]},
+  { id:'g12', code:'G12', date:'2027-01-05', name:"Mar 5 gen · Windhoek → aeroporto", color:'#6E6E64',
+    meta:"programma 45 km",
+    desc:"08:00 colazione, 09:00 check out. 10:00 consegna auto e materiale. 11:30 imbarco bagagli. Volo Ethiopian 834 alle 14:30.",
+    closeLoop:false, stops:[
+    { name:"Puccini Guest House", lat:-22.569, lng:17.07714, kind:'start', notes:"08:00 colazione in hotel. 09:00 check out e partenza per l'aeroporto (45 km).", approx:true },
+    { name:"Aeroporto Hosea Kutako", lat:-22.48709, lng:17.46315, kind:'end', notes:"10:00 controllo e consegna auto e materiale da campeggio. 11:30 imbarco bagagli e controlli. 14:30 volo Ethiopian 834 per Addis Abeba." }]},
+];
+
 const ROUTES = [
   { id:"classico", code:"GC", name:"Il Grande Classico", color:"#B5532A", meta:"anello · 16–21 giorni",
     desc:"Il giro completo: Kalahari, Fish River Canyon, Lüderitz, Sossusvlei, costa, Damaraland ed Etosha.",
@@ -1926,8 +2028,9 @@ const BORDERS = [
 
 /* ============ CATEGORY CONFIG ============ */
 const CATEGORIES = {
-  routes:     { label:'Itinerari su strada', color:'#B5532A', kind:'lines', data:ROUTES, defaultOn:true },
-  landscapes: { label:'Paesaggi & luoghi iconici', color:'#C0662E', kind:'points', data:LANDSCAPES, defaultOn:true },
+  trip:       { label:'Programma: Namibia Express', color:'#1B6B79', kind:'lines', data:TRIP, defaultOn:true },
+  routes:     { label:'Itinerari su strada', color:'#B5532A', kind:'lines', data:ROUTES, defaultOn:false },
+  landscapes: { label:'Paesaggi & luoghi iconici', color:'#C0662E', kind:'points', data:LANDSCAPES, defaultOn:false },
   wildlife:   { label:'Fauna & safari', color:'#D4A017', kind:'points', data:WILDLIFE, defaultOn:false },
   waterholes: { label:'Pozze di Etosha', color:'#2A9DAE', kind:'points', data:WATERHOLES, defaultOn:false },
   culture:    { label:'Storia, cultura & relitti', color:'#6E3B57', kind:'points', data:CULTURE, defaultOn:false },
@@ -2385,7 +2488,7 @@ function buildLineCategory(catKey, cat){
       const label = s.kind==='start'?'S':(s.kind==='end'?'F':'');
       const m = L.marker([s.lat,s.lng], { icon: lineIcon(color, size, label, cat.useCatColor) });
       const pathId = catKey + '-' + route.id + '-' + si;
-      m.bindPopup(() => `<b>${s.name}</b><span class="pop-meta">${route.name}</span>${s.notes?'<span class="pop-note">'+s.notes+'</span>':''}${coordsHtml(s.lat, s.lng)}${gmapsBtn(s.lat, s.lng, s.name, s.placeId)}${pathBtnHtml(pathId)}`);
+      m.bindPopup(() => `<b>${s.name}</b><span class="pop-meta">${route.name}</span>${s.notes?'<span class="pop-note">'+s.notes+'</span>':''}${s.approx?'<span class="pop-approx">Posizione approssimativa</span>':''}${coordsHtml(s.lat, s.lng)}${gmapsBtn(s.lat, s.lng, s.name, s.placeId)}${pathBtnHtml(pathId)}`);
       m.addTo(g);
       pathLocById[pathId] = { id:pathId, name:s.name, lat:s.lat, lng:s.lng, color, catKey, marker:m };
     });
@@ -2556,6 +2659,30 @@ function loadStoredMarks(pathCode){
   } catch (e) { return []; }
 }
 
+/* ============ THE TRIP PROGRAMME AS A PATH ============ */
+function todayIso(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+// Every stop of every day, in order, with each day's last stop marked as a divider so the
+// path column shows one bracket (distance and driving time) per day. A day that starts
+// where the previous one ended doesn't repeat that stop.
+function loadTripPath(){
+  const ids = [], marks = [];
+  let prevName = null;
+  TRIP.forEach(day => {
+    day.stops.forEach((s, si) => {
+      if (si === 0 && s.name === prevName) return;
+      ids.push('trip-' + day.id + '-' + si);
+      prevName = s.name;
+    });
+    marks.push(ids[ids.length - 1]);
+  });
+  marks.pop(); // the very last stop is a boundary anyway
+  selectedPath = ids;
+  markedIds = marks;
+}
+
 /* ============ PATH (selected locations) ============ */
 function addToPath(id){
   if (selectedPath.includes(id)) return false;
@@ -2670,8 +2797,9 @@ document.addEventListener('click', e => {
 });
 
 /* road-snap the scenic routes with the offline router (see computeRoadRoute above) */
-const routeEntries = catState.routes.entries;
-Object.entries(routeEntries).forEach(([id, entry]) => {
+Object.entries(CATEGORIES).forEach(([catKey, cat]) => {
+  if (cat.kind !== 'lines') return;
+  Object.values(catState[catKey].entries).forEach(entry => {
   if (!entry.snapEligible) return;
   const r = computeRoadRoute(entry.route.stops, entry.route.closeLoop);
   if (!r) return; // keep the dashed straight line
@@ -2680,6 +2808,7 @@ Object.entries(routeEntries).forEach(([id, entry]) => {
   entry.roaded = true;
   entry.roadBounds = entry.line.getBounds();
   entry.km = r.km; entry.hours = r.hours;
+  });
 });
 
 /* ============ CATEGORY TOGGLE BUTTONS ============ */
@@ -2798,7 +2927,7 @@ function renderSidebar(){
         card.className = 'item-card' + (activeLineId===route.id ? ' active' : (activeLineId ? ' dimmed' : ''));
         card.innerHTML = `<div class="badge ${cat.useCatColor?'square':''}" style="background:${color}">${route.code}</div>
           <div class="item-info"><div class="item-name">${route.name}</div>
-          <div class="item-meta">${route.meta}${st.entries[route.id].km ? ' · ' + formatKm(st.entries[route.id].km) + ' · ' + formatDriveHours(st.entries[route.id].hours) : ''}</div><div class="item-desc">${route.desc}</div></div>`;
+          <div class="item-meta">${route.date === todayIso() ? '<b>OGGI</b> · ' : ''}${route.meta}${st.entries[route.id].km ? ' · ' + formatKm(st.entries[route.id].km) + ' · ' + formatDriveHours(st.entries[route.id].hours) : ''}</div><div class="item-desc">${route.desc}</div></div>`;
         card.addEventListener('click', () => selectLine(catKey, route.id));
         section.appendChild(card);
       });
@@ -2963,6 +3092,20 @@ function buildPathCodeEl(){
   loadBtn.textContent = 'Carica codice…';
   loadBtn.addEventListener('click', promptLoadPathCode);
   wrap.appendChild(loadBtn);
+
+  const tripBtn = document.createElement('button');
+  tripBtn.type = 'button';
+  tripBtn.className = 'path-code-load-btn';
+  tripBtn.style.marginLeft = '8px';
+  tripBtn.textContent = 'Carica il programma';
+  tripBtn.addEventListener('click', () => {
+    if (selectedPath.length && !confirm('Sostituire il percorso attuale con il programma Namibia Express?')) return;
+    loadTripPath();
+    renderPathColumn();
+    updatePathLine();
+    persistPath();
+  });
+  wrap.appendChild(tripBtn);
 
   return wrap;
 }
@@ -3298,6 +3441,15 @@ if (initialPathCode) {
     // Re-encode rather than reusing the input: decoding tolerates case and stray
     // characters, so this is the canonical form the marks were stamped with.
     markedIds = loadStoredMarks(encodePathCode(selectedPath));
+  }
+} else {
+  // First launch: start from the group's programme. Only once — clearing the path later sticks.
+  let seeded = false;
+  try { seeded = localStorage.getItem('namibiaTripSeeded') === '1'; } catch (e) {}
+  if (!seeded) {
+    loadTripPath();
+    try { localStorage.setItem('namibiaTripSeeded', '1'); } catch (e) {}
+    setTimeout(persistPath, 0); // after the first render below
   }
 }
 

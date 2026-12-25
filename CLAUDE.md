@@ -35,7 +35,7 @@ each location appears within its category's data array (`ROUTES`,
 `BEACHES`, and each route/railway's `stops` array).
 
 `namibia/index.html` has the same feature and the same rule, for its own
-arrays: `ROUTES` (and each route's `stops`), `LANDSCAPES`, `WILDLIFE`,
+arrays: `TRIP` and `ROUTES` (and each entry's `stops`), `LANDSCAPES`, `WILDLIFE`,
 `WATERHOLES`, `CULTURE`, `PARKS`, `TOWNS`, `FUEL`, `LODGES`, `CAMPSITES`,
 `VIEWPOINTS`, `BORDERS`. Each map has its own `PATH_CODE_VERSION`.
 
