@@ -2239,17 +2239,16 @@ function drawBaseTile(ctx, coords, size){
 
 map.createPane('basePane').style.zIndex = 150; // under Leaflet's tilePane (200)
 const baseLayer = new BaseMapLayer({ pane:'basePane', minZoom:5, maxZoom:17, updateWhenIdle:false,
-  attribution:'&copy; OpenStreetMap, Overture, Natural Earth' }).addTo(map);
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, Overture, Natural Earth' }).addTo(map);
 // Canvas text is drawn with whatever font is ready at that moment — repaint once the web fonts arrive.
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => baseLayer.redraw());
 
 /* ---- Detailed tiles (online, and offline once cached by the service worker) ---- */
-const TILE_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-const TILE_CACHE = 'namibia-tiles-v1';
+const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const TILE_CACHE = 'namibia-tiles-v2';
 const DETAIL_STORAGE_KEY = 'namibiaDetailTiles';
 const tileLayer = L.tileLayer(TILE_URL, {
-  attribution:'&copy; <a href="https://carto.com/attributions">CARTO</a>',
-  subdomains:'abcd', maxZoom:19, crossOrigin:true // CORS-readable, so cached copies aren't opaque
+  maxZoom:19, crossOrigin:true // CORS-readable, so cached copies aren't opaque
 });
 let detailTilesOn = true;
 try { detailTilesOn = localStorage.getItem(DETAIL_STORAGE_KEY) !== '0'; } catch (e) {}
@@ -3461,95 +3460,8 @@ fitAll();
 
 /* ============ OFFLINE: tile download, service worker, install hint ============ */
 // The app shell, base map and router are always available offline once the service worker
-// has installed. The detailed tiles are extra: cached as you browse, or fetched in bulk here.
-const RETINA_SUFFIX = L.Browser.retina ? '@2x' : '';
-const tileUrl = (z, x, y) => `https://a.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}${RETINA_SUFFIX}.png`;
-
-function pointInShape(s, x, y){
-  let inside = false; const p = s.pts;
-  for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
-    if ((p[i+1] > y) !== (p[j+1] > y) && x < (p[j] - p[i]) * (y - p[i+1]) / (p[j+1] - p[i+1]) + p[i]) inside = !inside;
-  }
-  return inside;
-}
-// Every tile touching Namibia between two zoom levels.
-function countryTileUrls(zMin, zMax){
-  const urls = [];
-  for (let z = zMin; z <= zMax; z++) {
-    const n = Math.pow(2, z);
-    const x0 = Math.floor(mercX(NA_BOUNDS[0][1]) * n), x1 = Math.floor(mercX(NA_BOUNDS[1][1]) * n);
-    const y0 = Math.floor(mercY(NA_BOUNDS[1][0]) * n), y1 = Math.floor(mercY(NA_BOUNDS[0][0]) * n);
-    const marks = new Set();
-    baseShapes.na.forEach(s => {       // tiles containing a border vertex…
-      for (let i = 0; i < s.pts.length; i += 2) marks.add(Math.floor(s.pts[i] * n) + '/' + Math.floor(s.pts[i+1] * n));
-    });
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
-      const inside = marks.has(x + '/' + y) ||   // …or whose centre is inside the country
-        baseShapes.na.some(s => pointInShape(s, (x + 0.5) / n, (y + 0.5) / n));
-      if (inside) urls.push(tileUrl(z, x, y));
-    }
-  }
-  return urls;
-}
-// Tiles along the current path at closer zooms, with their neighbours.
-function pathTileUrls(coords, zMin, zMax){
-  const urls = new Set();
-  for (let z = zMin; z <= zMax; z++) {
-    const n = Math.pow(2, z), reach = z >= 13 ? 1 : 1;
-    let prev = null;
-    coords.forEach(c => {
-      const steps = prev ? Math.max(1, Math.ceil(flatKm(prev[0], prev[1], c[0], c[1]) / (20000 / n))) : 1;
-      for (let s = 1; s <= steps; s++) {
-        const lat = prev ? prev[0] + (c[0] - prev[0]) * s / steps : c[0];
-        const lng = prev ? prev[1] + (c[1] - prev[1]) * s / steps : c[1];
-        const tx = Math.floor(mercX(lng) * n), ty = Math.floor(mercY(lat) * n);
-        for (let dx = -reach; dx <= reach; dx++) for (let dy = -reach; dy <= reach; dy++) urls.add(tileUrl(z, tx + dx, ty + dy));
-      }
-      prev = c;
-    });
-  }
-  return [...urls];
-}
-
-let tileDownloadRunning = false;
-async function downloadTiles(urls, statusEl, label){
-  if (tileDownloadRunning) return;
-  if (!('caches' in window)) { statusEl.textContent = 'Questo browser non supporta il salvataggio offline.'; return; }
-  tileDownloadRunning = true;
-  document.body.classList.add('tiles-downloading');
-  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  const cache = await caches.open(TILE_CACHE);
-  const queue = urls.slice();
-  let done = 0, fetched = 0, failed = 0, failStreak = 0, aborted = false;
-  const report = () => { statusEl.textContent = `${label}: ${done} / ${urls.length}` + (failed ? ` · ${failed} non riusciti` : ''); };
-  report();
-  async function worker(){
-    while (queue.length && !aborted) {
-      const url = queue.pop();
-      try {
-        if (!(await cache.match(url))) {
-          const res = await fetch(url, { mode:'cors' });
-          if (!res.ok) throw new Error('http ' + res.status);
-          await cache.put(url, res);
-          fetched++;
-        }
-        failStreak = 0;
-      } catch (e) {
-        failed++;
-        if (++failStreak >= 12) aborted = true; // offline, blocked, or out of space — stop hammering
-      }
-      done++;
-      if (done % 5 === 0 || !queue.length) report();
-    }
-  }
-  await Promise.all(Array.from({ length: 6 }, worker));
-  tileDownloadRunning = false;
-  document.body.classList.remove('tiles-downloading');
-  if (aborted) statusEl.textContent = `${label}: interrotto dopo ${done} tile (rete assente o spazio esaurito). Riprova: riparte da dove è arrivato.`;
-  else statusEl.textContent = `${label}: completato — ${urls.length - failed} tile salvati` + (failed ? `, ${failed} non riusciti` : '') + '.';
-  updateStorageInfo();
-}
-
+// has installed. The detailed tiles (OpenStreetMap) are extra, cached as you browse. There is
+// deliberately no bulk download: the OSM tile usage policy doesn't allow it.
 async function updateStorageInfo(){
   const el = document.getElementById('offlineStorage');
   if (!el) return;
@@ -3577,29 +3489,13 @@ function buildOfflinePanel(){
       <span class="offline-ready" id="offlineReady"></span>
     </div>
     <label class="offline-check"><input type="checkbox" id="detailToggle" ${detailTilesOn ? 'checked' : ''}> Mappa dettagliata (online o salvata)</label>
-    <div class="offline-actions">
-      <button type="button" class="offline-btn" id="dlCountryBtn">Scarica mappa dettagliata (tutta la Namibia)</button>
-      <button type="button" class="offline-btn" id="dlPathBtn">Scarica zoom ravvicinato lungo il percorso</button>
-    </div>
+    <div class="offline-hint">Le zone che guardi con la rete restano salvate e si rivedono offline: prima di partire, scorri e ingrandisci le tappe che ti interessano.</div>
     <div class="offline-status" id="offlineStatus"></div>
     <div class="offline-storage" id="offlineStorage"></div>
     ${standalone ? '' : `<div class="offline-hint">${isIOS
       ? 'Per installarla su iPhone: apri questa pagina in Safari, tocca <b>Condividi</b> e poi <b>Aggiungi alla schermata Home</b>. Aprila una volta con la rete, poi funziona offline.'
       : 'Si può installare come app dal menu del browser (“Installa” / “Aggiungi a schermata Home”).'}</div>`}`;
-  const statusEl = el.querySelector('#offlineStatus');
   el.querySelector('#detailToggle').addEventListener('change', e => setDetailTiles(e.target.checked));
-  el.querySelector('#dlCountryBtn').addEventListener('click', () => {
-    const urls = countryTileUrls(5, 10);
-    if (!confirm(`Scarico ${urls.length} tile (zoom 5–10, tutta la Namibia): indicativamente ${Math.round(urls.length * 0.01)}–${Math.round(urls.length * 0.03)} MB. Meglio in Wi-Fi. Procedo?`)) return;
-    downloadTiles(urls, statusEl, 'Mappa della Namibia');
-  });
-  el.querySelector('#dlPathBtn').addEventListener('click', () => {
-    if (!pathRouteCoords || pathRouteCoords.length < 2) { statusEl.textContent = 'Aggiungi almeno due tappe al percorso, poi riprova.'; return; }
-    const urls = pathTileUrls(pathRouteCoords, 11, 13);
-    if (urls.length > 9000) { statusEl.textContent = `Il percorso è troppo lungo per lo zoom ravvicinato (${urls.length} tile): dividilo in tratte più brevi.`; return; }
-    if (!confirm(`Scarico ${urls.length} tile (zoom 11–13) lungo il percorso selezionato. Meglio in Wi-Fi. Procedo?`)) return;
-    downloadTiles(urls, statusEl, 'Dettaglio del percorso');
-  });
   const pill = el.querySelector('#netPill');
   const showNet = () => {
     pill.textContent = navigator.onLine ? 'Online' : 'Offline';
