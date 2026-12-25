@@ -32,6 +32,25 @@ when tiles can't be reached.
 See `CLAUDE.md` before editing the location data — the arrays are append-only, as
 the shareable path codes encode positions within them.
 
+## Namibia map
+
+`namibia/` holds a sibling map for a Namibia road trip, in Italian:
+**https://mstevana.github.io/scotland/namibia/**
+
+It is built to be used with no signal. Add it to the phone's home screen (on
+iPhone: Safari → Share → Add to Home Screen), open it once while online, and
+from then on it starts and works offline:
+
+- a built-in base map (borders, parks, pans, rivers, towns and the whole road
+  network, tar and gravel) drawn on the device;
+- distances and driving times computed on the device over that road network;
+- the detailed online map tiles are kept as you view them, and can be
+  downloaded in bulk for the whole country or along your path.
+
+Map data comes from Overture Maps (OpenStreetMap contributors, ODbL) and
+Natural Earth; detailed tiles from CARTO. See `namibia/tools/README.md` for
+regenerating the base map.
+
 ## History
 
 This app previously lived at `mstevana/mstevana.github.io` as `scotland.html`;
