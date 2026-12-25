@@ -1,10 +1,10 @@
 /* Service worker for the Namibia map: makes the app usable with no connection.
    - The app shell (page, base map, Leaflet, fonts, icons) is precached on install and then
      served cache-first, refreshing in the background so the next launch picks up updates.
-   - Detailed map tiles are cached as they are viewed and
+   - Detailed map tiles are cached as they are viewed (or bulk-downloaded from the page) and
      served cache-first; when one isn't cached and there's no network, the request simply
      fails and the built-in offline base map shows through. */
-const SHELL_CACHE = 'namibia-shell-v2';
+const SHELL_CACHE = 'namibia-shell-v3';
 const TILE_CACHE = 'namibia-tiles-v2'; // must match TILE_CACHE in index.html
 const SHELL = [
   './', 'index.html', 'basemap.js', 'manifest.webmanifest',

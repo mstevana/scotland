@@ -44,7 +44,9 @@ from then on it starts and works offline:
 - a built-in base map (borders, parks, pans, rivers, towns and the whole road
   network, tar and gravel) drawn on the device;
 - distances and driving times computed on the device over that road network;
-- the detailed online map tiles (OpenStreetMap) are kept as you view them.
+- the detailed online map tiles (OpenStreetMap) are kept as you view them, and
+  can be downloaded in bulk for the whole country or along your path (personal
+  use only: the OSM tile policy discourages bulk downloads).
 
 Map data comes from Overture Maps (OpenStreetMap contributors, ODbL) and
 Natural Earth; detailed tiles from OpenStreetMap. See `namibia/tools/README.md` for
