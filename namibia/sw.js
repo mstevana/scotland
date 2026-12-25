@@ -1,11 +1,11 @@
 /* Service worker for the Namibia map: makes the app usable with no connection.
    - The app shell (page, base map, Leaflet, fonts, icons) is precached on install and then
      served cache-first, refreshing in the background so the next launch picks up updates.
-   - Detailed map tiles are cached as they are viewed (or bulk-downloaded from the page) and
+   - Detailed map tiles are cached as they are viewed and
      served cache-first; when one isn't cached and there's no network, the request simply
      fails and the built-in offline base map shows through. */
-const SHELL_CACHE = 'namibia-shell-v1';
-const TILE_CACHE = 'namibia-tiles-v1'; // must match TILE_CACHE in index.html
+const SHELL_CACHE = 'namibia-shell-v2';
+const TILE_CACHE = 'namibia-tiles-v2'; // must match TILE_CACHE in index.html
 const SHELL = [
   './', 'index.html', 'basemap.js', 'manifest.webmanifest',
   'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/fonts.css',
@@ -19,7 +19,7 @@ const SHELL = [
   'vendor/fonts/ibm-plex-mono-latin-500-normal.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
-const TILE_HOST = /^[a-d]\.basemaps\.cartocdn\.com$/;
+const TILE_HOST = /^tile\.openstreetmap\.org$/;
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -33,18 +33,13 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(keys
-        .filter(k => k.startsWith('namibia-shell-') && k !== SHELL_CACHE)
+        .filter(k => k.startsWith('namibia-') && k !== SHELL_CACHE && k !== TILE_CACHE)
         .map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
-// Tiles are requested from four interchangeable subdomains; store them under one key.
-function tileKey(url){
-  const u = new URL(url);
-  u.hostname = 'a.basemaps.cartocdn.com';
-  return u.toString();
-}
+function tileKey(url){ return url; }
 
 async function tileResponse(request){
   const cache = await caches.open(TILE_CACHE);
