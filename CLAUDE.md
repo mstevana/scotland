@@ -7,6 +7,22 @@ assets, no dependencies beyond Leaflet and Google Fonts from a CDN. It was
 moved here from `mstevana/mstevana.github.io`, where it lived as
 `scotland.html`; that repo's history holds everything before this one.
 
+`namibia/` is a second map built on the same code, for a trip to Namibia. Its
+UI is in Italian and it is an installable, offline-first web app, so unlike
+the Scotland map it is several files:
+
+- `namibia/index.html` — the app (data, UI, offline base-map renderer, offline
+  router). Still no build step.
+- `namibia/basemap.js` — generated borders, parks, rivers and road network; do
+  not edit by hand, see `namibia/tools/README.md`.
+- `namibia/sw.js` — service worker. Any file the app loads must be listed in
+  its `SHELL` array or it won't be available offline. Nothing in `namibia/`
+  may load from a CDN.
+- `namibia/vendor/` — Leaflet and the fonts, self-hosted for offline use.
+
+Routing there is done locally over the road graph in `basemap.js`
+(`computeRoadRoute`), not by OSRM.
+
 ## Location data arrays are append-only
 
 `index.html` contains a "path code" feature: an ordered list of
@@ -17,6 +33,11 @@ each location appears within its category's data array (`ROUTES`,
 `RAILWAYS`, `DISTILLERIES`, `CASTLES`, `VIEWPOINTS`, `CAMPSITES`,
 `FREECAMPS`, `AIRES`, `WATERPOINTS`, `ANCIENT`, `WILDLIFE`, `BREWERIES`,
 `BEACHES`, and each route/railway's `stops` array).
+
+`namibia/index.html` has the same feature and the same rule, for its own
+arrays: `TRIP` and `ROUTES` (and each entry's `stops`), `LANDSCAPES`, `WILDLIFE`,
+`WATERHOLES`, `CULTURE`, `PARKS`, `TOWNS`, `FUEL`, `LODGES`, `CAMPSITES`,
+`VIEWPOINTS`, `BORDERS`. Each map has its own `PATH_CODE_VERSION`.
 
 Codes generated from these positions only stay valid if that ordering
 never changes. Because of this, when editing any of these arrays:
