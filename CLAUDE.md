@@ -17,7 +17,9 @@ the Scotland map it is several files:
   not edit by hand, see `namibia/tools/README.md`.
 - `namibia/sw.js` — service worker. Any file the app loads must be listed in
   its `SHELL` array or it won't be available offline. Nothing in `namibia/`
-  may load from a CDN.
+  may load from a CDN. On every release bump `SHELL_CACHE` there and
+  `APP_VERSION` in `index.html`: a changed `sw.js` is what makes installed
+  copies update themselves.
 - `namibia/vendor/` — Leaflet and the fonts, self-hosted for offline use.
 
 Routing there is done locally over the road graph in `basemap.js`
