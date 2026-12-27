@@ -1,10 +1,11 @@
 /* Service worker for the Namibia map: makes the app usable with no connection.
-   - The app shell (page, base map, Leaflet, fonts, icons) is precached on install and then
-     served cache-first, refreshing in the background so the next launch picks up updates.
+   - The app shell (page, base map, Leaflet, fonts, icons) is precached on install. The page is
+     served network-first (cache when offline or slow); the rest cache-first, refreshed in the
+     background.
    - Detailed map tiles are cached as they are viewed (or bulk-downloaded from the page) and
      served cache-first; when one isn't cached and there's no network, the request simply
      fails and the built-in offline base map shows through. */
-const SHELL_CACHE = 'namibia-shell-v6';
+const SHELL_CACHE = 'namibia-shell-v7';
 const TILE_CACHE = 'namibia-tiles-v2'; // must match TILE_CACHE in index.html
 const SHELL = [
   './', 'index.html', 'basemap.js', 'manifest.webmanifest',
@@ -67,10 +68,29 @@ async function shellResponse(request){
   return refresh;
 }
 
+// The page itself is fetched from the network first, so that with a connection you always get
+// the latest release on the first load; the cached copy answers when the network is missing or
+// takes more than a few seconds.
+async function pageResponse(request){
+  const cache = await caches.open(SHELL_CACHE);
+  const url = new URL(request.url); url.search = '';
+  const fresh = fetch(url.toString(), { cache:'no-cache' }).then(res => {
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    cache.put(url.toString(), res.clone()).catch(() => {});
+    return res;
+  });
+  fresh.catch(() => {});
+  const hit = await cache.match(request, { ignoreSearch:true });
+  if (!hit) return fresh;
+  const timeout = new Promise(resolve => setTimeout(() => resolve(hit), 4000));
+  return Promise.race([fresh.catch(() => hit), timeout]);
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (TILE_HOST.test(url.hostname)) { event.respondWith(tileResponse(request)); return; }
+  if (request.mode === 'navigate' && url.origin === self.location.origin) { event.respondWith(pageResponse(request)); return; }
   if (url.origin === self.location.origin) event.respondWith(shellResponse(request));
 });
