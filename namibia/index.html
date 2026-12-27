@@ -3586,6 +3586,7 @@ function buildOfflinePanel(){
     </div>
     <div class="offline-status" id="offlineStatus"></div>
     <div class="offline-storage" id="offlineStorage"></div>
+    <div class="offline-storage">Versione ${APP_VERSION} · <a href="#" id="updateBtn">cerca aggiornamenti</a></div>
     ${standalone ? '' : `<div class="offline-hint">${isIOS
       ? 'Per installarla su iPhone: apri questa pagina in Safari, tocca <b>Condividi</b> e poi <b>Aggiungi alla schermata Home</b>. Aprila una volta con la rete, poi funziona offline.'
       : 'Si può installare come app dal menu del browser (“Installa” / “Aggiungi a schermata Home”).'}</div>`}`;
@@ -3614,13 +3615,42 @@ function buildOfflinePanel(){
 
   const readyEl = el.querySelector('#offlineReady');
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+    // An installed app on iPhone is usually just resumed, never reloaded, so it would keep running
+    // an old copy indefinitely. Look for a new version every time the app comes back to the front,
+    // and reload by ourselves as soon as the new service worker has taken over.
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloading) return; // first install: nothing newer to show
+      reloading = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      const check = () => { if (navigator.onLine) reg.update().catch(() => {}); };
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      window.addEventListener('online', check);
+      el.querySelector('#updateBtn').addEventListener('click', ev => {
+        ev.preventDefault();
+        const info = el.querySelector('#offlineStatus');
+        if (!navigator.onLine) { info.textContent = 'Serve la rete per cercare aggiornamenti.'; return; }
+        info.textContent = 'Cerco aggiornamenti…';
+        reg.update().then(() => {
+          // a new version reloads the page by itself; if we're still here there was none
+          setTimeout(() => { if (!reg.installing && !reg.waiting) info.textContent = 'Hai già l’ultima versione (' + APP_VERSION + ').'; }, 1500);
+        }).catch(() => { info.textContent = 'Non riesco a controllare gli aggiornamenti.'; });
+      });
+      return navigator.serviceWorker.ready;
+    }).then(() => {
       readyEl.textContent = '✓ Pronta per l’uso offline';
     }).catch(() => { readyEl.textContent = 'Uso offline non disponibile in questo browser'; });
   } else {
     readyEl.textContent = 'Uso offline non disponibile (serve HTTPS)';
   }
 }
+// Shown in the Categories tab so it's easy to tell which copy a phone is running. Bump it,
+// together with SHELL_CACHE in sw.js, on every release.
+const APP_VERSION = '27 dic · 5';
+
 /* ============ KEEP THE SCREEN ON ============ */
 // A screen wake lock stops the phone from auto-locking while the app is in front. The system
 // drops it whenever the app goes to the background, so it is asked for again on every return —
