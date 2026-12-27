@@ -20,6 +20,9 @@ the Scotland map it is several files:
   may load from a CDN. On every release bump `SHELL_CACHE` there and
   `APP_VERSION` in `index.html`: a changed `sw.js` is what makes installed
   copies update themselves.
+- `namibia/aggiorna.html` — escape hatch for a phone stuck on an old copy: it
+  unregisters the service worker, drops the shell caches and reopens the map.
+  It must stay **out** of `SHELL` so it is always fetched from the network.
 - `namibia/vendor/` — Leaflet and the fonts, self-hosted for offline use.
 
 Routing there is done locally over the road graph in `basemap.js`
