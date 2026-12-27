@@ -4,7 +4,7 @@
    - Detailed map tiles are cached as they are viewed (or bulk-downloaded from the page) and
      served cache-first; when one isn't cached and there's no network, the request simply
      fails and the built-in offline base map shows through. */
-const SHELL_CACHE = 'namibia-shell-v5';
+const SHELL_CACHE = 'namibia-shell-v6';
 const TILE_CACHE = 'namibia-tiles-v2'; // must match TILE_CACHE in index.html
 const SHELL = [
   './', 'index.html', 'basemap.js', 'manifest.webmanifest',
