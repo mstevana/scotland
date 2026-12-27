@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Namibia – Aggiornamento</title>
+<style>
+  body{ font:17px/1.5 -apple-system, system-ui, sans-serif; background:#E7E2CF; color:#1d1d1b; margin:0; padding:48px 24px; }
+  h1{ font-size:22px; margin:0 0 12px; }
+  p{ margin:0 0 12px; }
+  a{ color:#1B6B79; }
+</style>
+</head>
+<body>
+<h1>Aggiornamento dell’app</h1>
+<p id="msg">Scarico l’ultima versione…</p>
+<p><a href="./" id="go" hidden>Apri la mappa</a></p>
+<script>
+/* Forces a clean update of the Namibia map: this page is deliberately not in the service
+   worker's cache, so even a stuck old copy has to fetch it from the network. It removes the
+   service worker and the cached app files, then reopens the map, which reinstalls itself.
+   The saved path and the downloaded map tiles are left alone. */
+(async () => {
+  const msg = document.getElementById('msg');
+  try {
+    if (!navigator.onLine) throw new Error('offline');
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter(k => k.startsWith('namibia-shell-')).map(k => caches.delete(k)));
+    }
+    // refresh the browser's own HTTP cache too, so the reload below can't be handed an old copy
+    await Promise.all(['./', 'index.html', 'sw.js', 'basemap.js'].map(u => fetch(u, { cache:'reload' }).catch(() => {})));
+    msg.textContent = 'Fatto. Apro la mappa…';
+    location.replace('./?agg=' + Date.now());
+  } catch (e) {
+    msg.textContent = e.message === 'offline'
+      ? 'Serve una connessione a internet. Riprova quando hai rete.'
+      : 'Non sono riuscito ad aggiornare (' + e.message + '). Riprova.';
+    document.getElementById('go').hidden = false;
+  }
+})();
+</script>
+</body>
+</html>
