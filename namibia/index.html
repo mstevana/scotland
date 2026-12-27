@@ -3345,12 +3345,14 @@ function showMe(pos, recenter){
   }
   if (recenter) { ensureMapTabVisible(); map.setView(meLast, Math.max(map.getZoom(), 10)); }
 }
-function locateMe(){
+// The watch also starts by itself at launch (recenter === false): the dot just appears,
+// without moving the map away from what you were looking at.
+function locateMe(recenter){
   const statusEl = document.getElementById('locateStatus');
   if (!('geolocation' in navigator)) { statusEl.textContent = 'Geolocalizzazione non supportata.'; return; }
   if (meWatchId !== null && meLast) { ensureMapTabVisible(); map.setView(meLast, Math.max(map.getZoom(), 10)); return; }
   statusEl.textContent = 'Ricerca della posizione…';
-  let first = true;
+  let first = recenter !== false;
   if (meWatchId !== null) navigator.geolocation.clearWatch(meWatchId);
   meWatchId = navigator.geolocation.watchPosition(
     pos => {
@@ -3577,6 +3579,7 @@ function buildOfflinePanel(){
       <span class="offline-ready" id="offlineReady"></span>
     </div>
     <label class="offline-check"><input type="checkbox" id="detailToggle" ${detailTilesOn ? 'checked' : ''}> Mappa dettagliata (online o salvata)</label>
+    <label class="offline-check"><input type="checkbox" id="awakeToggle" ${keepAwake ? 'checked' : ''}> Tieni lo schermo acceso</label>
     <div class="offline-actions">
       <button type="button" class="offline-btn" id="dlCountryBtn">Scarica mappa dettagliata (tutta la Namibia)</button>
       <button type="button" class="offline-btn" id="dlPathBtn">Scarica zoom ravvicinato lungo il percorso</button>
@@ -3587,6 +3590,7 @@ function buildOfflinePanel(){
       ? 'Per installarla su iPhone: apri questa pagina in Safari, tocca <b>Condividi</b> e poi <b>Aggiungi alla schermata Home</b>. Aprila una volta con la rete, poi funziona offline.'
       : 'Si può installare come app dal menu del browser (“Installa” / “Aggiungi a schermata Home”).'}</div>`}`;
   el.querySelector('#detailToggle').addEventListener('change', e => setDetailTiles(e.target.checked));
+  el.querySelector('#awakeToggle').addEventListener('change', e => setKeepAwake(e.target.checked));
   const statusEl = el.querySelector('#offlineStatus');
   el.querySelector('#dlCountryBtn').addEventListener('click', () => {
     const urls = countryTileUrls(5, 10);
@@ -3617,7 +3621,39 @@ function buildOfflinePanel(){
     readyEl.textContent = 'Uso offline non disponibile (serve HTTPS)';
   }
 }
+/* ============ KEEP THE SCREEN ON ============ */
+// A screen wake lock stops the phone from auto-locking while the app is in front. The system
+// drops it whenever the app goes to the background, so it is asked for again on every return —
+// and on the next tap, in case a request was refused for lack of a user gesture.
+const AWAKE_STORAGE_KEY = 'namibiaKeepAwake';
+let keepAwake = true, wakeLock = null;
+try { keepAwake = localStorage.getItem(AWAKE_STORAGE_KEY) !== '0'; } catch (e) {}
+async function requestWakeLock(){
+  if (!keepAwake || wakeLock || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+  try {
+    wakeLock = await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release', () => { wakeLock = null; });
+  } catch (e) { wakeLock = null; } // low battery, or not allowed right now — retried later
+}
+function setKeepAwake(on){
+  keepAwake = on;
+  try { localStorage.setItem(AWAKE_STORAGE_KEY, on ? '1' : '0'); } catch (e) {}
+  if (on) requestWakeLock();
+  else if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+}
+document.addEventListener('visibilitychange', requestWakeLock);
+document.addEventListener('click', requestWakeLock);
+requestWakeLock();
+
 buildOfflinePanel();
+if (!('wakeLock' in navigator)) {
+  const t = document.getElementById('awakeToggle');
+  t.disabled = true; t.checked = false;
+  t.parentElement.append(' (non supportato da questo browser)');
+}
+
+// Show the GPS position straight away, without waiting for a tap on "Posizione".
+locateMe(false);
 </script>
 
 </body>
